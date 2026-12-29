@@ -14,7 +14,7 @@ export interface Project {
 export interface Content {
   lang: Lang;
   meta: { title: string; description: string; other: string; otherShort: string; otherHref: string; otherLang: Lang; skip: string };
-  nav: { path: string; tools: string; work: string; contact: string; label: string };
+  nav: { path: string; tools: string; work: string; contact: string; label: string; sound: string };
   hero: { name: string; role: string; years: string; lead: string; result: { value: string; text: string }; write: string; cv: string; photoAlt: string };
   brief: { title: string; items: { term: string; text: string }[] };
   labels: { part: string; numbers: string; engineers: string; stack: string; before: string; after: string };

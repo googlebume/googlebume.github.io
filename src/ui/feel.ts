@@ -1,0 +1,39 @@
+/** Sound and vibration. This small part is always on the page. The instrument (sound.ts) loads only after the reader turns the sound on */
+export type Cue = 'down' | 'up' | 'open' | 'close' | 'done' | 'ring' | 'pin' | 'step' | 'chapter';
+/** `phone`: a small mono speaker without low tones. `tablet`: stereo. `desk`: the full sound */
+export type Device = 'phone' | 'tablet' | 'desk';
+export interface Player { play(cue: Cue, x: number, n: number): void }
+
+const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const device: Device = !touch ? 'desk' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+/** Only an action of the finger, and never the scroll. Milliseconds: on, off, on. An iPhone has no vibration for pages */
+const buzz: Partial<Record<Cue, number[]>> = { down: [8], open: [6, 30, 10], close: [10], done: [10, 45, 16], ring: [5] };
+const load = (): Promise<typeof import('./sound')> => import('./sound');
+let on = false, ctx: AudioContext | undefined, player: Player | undefined, rest = 0;
+try { on = localStorage.sound === '1'; } catch { /* Private mode: the sound is off after a reload */ }
+
+const wake = (): void => { if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {}); };
+/** A browser permits sound only in an action of the reader. Thus the context starts here, and the instrument comes later */
+async function start(): Promise<void> {
+  if (!ctx) { try { ctx = new AudioContext({ latencyHint: 'interactive' }); } catch { return; } } wake();
+  try { player ??= (await load()).instrument(ctx, device); } catch { /* No network: the page stays silent */ }
+}
+/** `x`: 0 left, 1 right. `n`: the number of the chapter, the step or the pin */
+export function feel(cue: Cue, x = 0.5, n = 0): void {
+  if (touch && !calm && buzz[cue]) navigator.vibrate?.(buzz[cue]);
+  if (!on || !player || !ctx || document.hidden) return;
+  wake(); player.play(cue, Math.min(1, Math.max(0, x)), n);
+  // A silent context uses power: stop it when nothing sounds
+  clearTimeout(rest); rest = window.setTimeout(() => void ctx?.suspend(), 5000);
+}
+export function soundSwitch(b: HTMLButtonElement): void {
+  const show = (): void => { b.ariaPressed = String(on); };
+  b.addEventListener('pointerenter', () => void load().catch(() => {}), { once: true });
+  b.addEventListener('click', async () => {
+    on = !on; show(); try { localStorage.sound = on ? '1' : '0'; } catch { /* Private mode */ }
+    if (on) { await start(); feel('done'); } else void ctx?.suspend();
+  });
+  show(); b.hidden = !('AudioContext' in window);
+  const first = (): void => { if (on) void start(); }; for (const t of ['pointerup', 'keydown'] as const) addEventListener(t, first, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ctx?.suspend(); });
+}

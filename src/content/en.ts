@@ -7,7 +7,7 @@ export const en: Content = {
     description: 'Serhii Duzia builds complete products for web, mobile and desktop. His AI voice calls reached 1,000 leads in 5 working days, not in 3 to 4 months.',
     other: 'Українська', otherShort: 'УКР', otherHref: '/uk/', otherLang: 'uk', skip: 'Go to the main text',
   },
-  nav: { path: 'Experience', tools: 'Skills', work: 'Projects', contact: 'Contact', label: 'Main' },
+  nav: { path: 'Experience', tools: 'Skills', work: 'Projects', contact: 'Contact', label: 'Main', sound: 'Sound' },
   hero: {
     name: 'Serhii Duzia', role: 'Middle full-stack engineer', years: '2 years of experience',
     lead: 'I build complete products for web, mobile and desktop. My strongest work is AI that talks with people on the phone.',

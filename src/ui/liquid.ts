@@ -1,5 +1,7 @@
 /** The motion of the controls. The formulas and the numbers come from the author's kit, Vidblysk UI: the sets Liquid, Button, SegmentedControl and DisclosureGroup.
  *  The kit is for React. This page has no framework, thus only the parts that it uses are here */
+import { feel } from './feel';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* One frame loop for all springs. It stops when nothing moves */
@@ -79,16 +81,17 @@ export function presses(): void {
     const el = (t as Element | null)?.closest?.<HTMLElement>('a[href], button, summary'); if (!el) return undefined;
     let c = known.get(el); if (!c) known.set(el, (c = el.matches('.liquid') ? new Body(el) : new Bare(el))); return c;
   };
-  const end = (): void => { hold?.show(false); hold = undefined; key = ''; id = -1; };
+  const side = (el: HTMLElement): number => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; };
+  const end = (): void => { if (hold && inside) feel('up', side(hold.el)); hold?.show(false); hold = undefined; key = ''; id = -1; };
   document.querySelectorAll<HTMLElement>('a.liquid').forEach((a) => { a.draggable = false; });
-  addEventListener('pointerdown', (e) => { if (e.button || hold) return; hold = of(e.target); if (hold) { id = e.pointerId; inside = true; hold.grab(e.clientX, e.clientY); } }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.button || hold) return; hold = of(e.target); if (hold) { id = e.pointerId; inside = true; hold.grab(e.clientX, e.clientY); feel('down', side(hold.el)); } }, { passive: true });
   addEventListener('pointermove', (e) => {
     if (!hold || e.pointerId !== id) return; hold.move(e.clientX, e.clientY);
     const r = hold.el.getBoundingClientRect(), now = e.clientX > r.left - 1 && e.clientX < r.right + 1 && e.clientY > r.top - 1 && e.clientY < r.bottom + 1; if (now !== inside) { inside = now; hold.show(now); }
   }, { passive: true });
   for (const t of ['pointerup', 'pointercancel'] as const) addEventListener(t, (e) => { if (e.pointerId === id) end(); }, { passive: true });
   addEventListener('dragstart', end); addEventListener('blur', end); addEventListener('pagehide', end);
-  addEventListener('keydown', (e) => { if (hold || e.repeat || (e.key !== 'Enter' && (e.key !== ' ' || (e.target as Element).matches?.('a')))) return; hold = of(e.target); if (hold) { key = e.key; const r = hold.el.getBoundingClientRect(); hold.grab(r.left + r.width / 2, r.top + r.height / 2); } });
+  addEventListener('keydown', (e) => { if (hold || e.repeat || (e.key !== 'Enter' && (e.key !== ' ' || (e.target as Element).matches?.('a')))) return; hold = of(e.target); if (hold) { key = e.key; inside = true; feel('down', side(hold.el)); const r = hold.el.getBoundingClientRect(); hold.grab(r.left + r.width / 2, r.top + r.height / 2); } });
   addEventListener('keyup', (e) => { if (key && e.key === key) end(); }); addEventListener('focusout', () => { if (key) end(); });
 }
 
@@ -114,7 +117,7 @@ export function disclosure(d: HTMLDetailsElement): void {
     const full = !moving && o >= 1; body.style.height = full ? '' : `${Math.max(0, inner.offsetHeight * o).toFixed(1)}px`; inner.style.opacity = full ? '' : Math.max(0, Math.min(1, o * 1.4 - 0.4)).toFixed(3); inner.style.translate = full ? '' : `0 ${((o - 1) * 8).toFixed(1)}px`;
     if (!moving && o <= 0) d.open = false;
   });
-  const set = (to: boolean): void => { if (to === open) return; open = to; d.classList.toggle('is-open', to); if (to && !d.open) { body.style.height = '0px'; d.open = true; } slide.to(to ? 1 : 0); arrow.to(to ? 1 : 0); };
+  const set = (to: boolean): void => { if (to === open) return; open = to; feel(to ? 'open' : 'close', 0.35); d.classList.toggle('is-open', to); if (to && !d.open) { body.style.height = '0px'; d.open = true; } slide.to(to ? 1 : 0); arrow.to(to ? 1 : 0); };
   head.addEventListener('click', (e) => { e.preventDefault(); set(!open); });
   head.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); set(e.key === 'ArrowRight'); } });
   // The browser opens it by itself when the reader searches for a word in the page

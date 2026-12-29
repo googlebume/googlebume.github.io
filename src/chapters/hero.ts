@@ -27,7 +27,8 @@ export const hero: Chapter = {
         l.photo[i] = depth ? 1 : 0; l.h[i] = relief[i]! * up;
       }
     },
-    pose: (p, v) => ({ tilt: -0.1 - p * 0.72, turn: (v.narrow ? -0.12 : -0.2) + p * 0.62, roll: 0, zoom: 1.02 + p * 0.28, x: p * v.w * 0.08, y: p * v.h * (v.narrow ? 0.16 : 0.1) }),
+    // A phone shows the face for longer: the camera goes down less, and the face keeps its form
+    pose: (p, v) => ({ tilt: -0.1 - p * (v.narrow ? 0.3 : 0.72), turn: (v.narrow ? -0.12 : -0.2) + p * (v.narrow ? 0.3 : 0.62), roll: 0, zoom: 1.02 + p * (v.narrow ? 0.12 : 0.28), x: p * v.w * 0.08, y: p * v.h * (v.narrow ? 0.03 : 0.1) }),
     live: (v) => v.time < 1.2,
   },
 };

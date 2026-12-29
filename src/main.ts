@@ -6,6 +6,7 @@ import { chapters } from './chapters';
 import { photoRect, setDepth } from './chapters/hero';
 import { grand, isGrand, SUN } from './field/grand';
 import { Stage } from './field/stage';
+import { feel, soundSwitch } from './ui/feel';
 import { disclosure, lens, presses } from './ui/liquid';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -14,7 +15,7 @@ const root = document.documentElement, text = root.lang === 'uk' ? (await import
 const image = async (src: string): Promise<ImageBitmap> => createImageBitmap(await (await fetch(src)).blob());
 
 try {
-  const stage = new Stage({ canvas: document.querySelector<HTMLCanvasElement>('#field')!, text, calm, photoRect, sun: isGrand() ? SUN : undefined });
+  const stage = new Stage({ canvas: document.querySelector<HTMLCanvasElement>('#field')!, text, calm, photoRect, onTouch: feel, sun: isGrand() ? SUN : undefined });
   const small = innerWidth * devicePixelRatio < 900;
   // page.ts starts to load the same two pictures before this script
   const pictures = Promise.all([image(small ? '/field/portrait-s.webp' : '/field/portrait.webp'), image('/field/portrait-depth.webp')]).then(([photo, depth]) => { setDepth(depth); stage.setPhoto(photo); });
@@ -36,7 +37,7 @@ if (!calm) {
 }
 document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
   const say = b.parentElement!.querySelector('[aria-live]')!; let back = 0;
-  const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(b.dataset.copy!); b.dataset.done = ''; say.textContent = b.dataset.copied!; clearTimeout(back); back = window.setTimeout(() => { delete b.dataset.done; say.textContent = ''; }, 1500); } catch { /* The address is on the page, the reader can select it */ } };
+  const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(b.dataset.copy!); b.dataset.done = ''; feel('done', 0.3); say.textContent = b.dataset.copied!; clearTimeout(back); back = window.setTimeout(() => { delete b.dataset.done; say.textContent = ''; }, 1500); } catch { /* The address is on the page, the reader can select it */ } };
   b.addEventListener('click', () => void copy());
   // Many computers have no mail program, and then the address link opens nothing. Thus a click also copies the address
   document.querySelector(`address a[href^="mailto:"]`)?.addEventListener('click', () => void copy());
@@ -54,14 +55,14 @@ const top_ = document.querySelector<HTMLElement>('.top')!, links = [...top_.quer
 const groups: Record<string, string> = { path: '#path', tools: '#tools', contact: '#contact' };
 const all = [...document.querySelectorAll<HTMLElement>('.chapter')], paint = (el: HTMLElement): void => { const c = getComputedStyle(el); for (const k of ['--ground', '--text', '--key', '--on-key']) top_.style.setProperty(k, c.getPropertyValue(k)); };
 // The position decides, not the order of the events: after a reload the browser goes to the old place in one jump
-let marks: ScrollTrigger[] = [], shown = -1; const head = (): void => { const y = scrollY, at = Math.max(0, marks.findLastIndex((m) => y >= m.start)); if (at !== shown && marks.length) { shown = at; paint(all[at]!); } };
+let marks: ScrollTrigger[] = [], shown = -1; const head = (): void => { const y = scrollY, at = Math.max(0, marks.findLastIndex((m) => y >= m.start)); if (at !== shown && marks.length) { if (shown >= 0) feel('chapter', 0.5, at); shown = at; paint(all[at]!); } };
 // Beside a plate the new scene comes before the plate ends: the header changes together with the scene
 marks = all.map((el, i) => ScrollTrigger.create({ trigger: el, start: () => (innerWidth >= 900 && all[i - 1]?.querySelector('.plate') ? 'top 20%' : 'top 32px'), end: 'max', onToggle: head }));
 ScrollTrigger.addEventListener('refresh', head); addEventListener('load', head); head();
 // After a reload the first colours and lines are not a change: show them without a transition
 const settle = (): void => { if (scrollY > 0) for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); }; settle(); addEventListener('load', () => requestAnimationFrame(settle), { once: true });
-presses(); const mark = lens(top_.querySelector('nav')!);
-const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; links.forEach((a) => (a.hash === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => a.hash === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
+presses(); soundSwitch(top_.querySelector<HTMLButtonElement>('.sound')!); const mark = lens(top_.querySelector('nav')!);
+const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; top_.classList.toggle('at-end', e.target.matches('.hero, .contact')); links.forEach((a) => (a.hash === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => a.hash === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
 document.querySelectorAll('.hero, #path, #tools, .project, .numbers, .about, .contact').forEach((el) => here.observe(el));
 
 // A browser does not tell if there is a mail program. A phone always has one. A computer gets a draft in Gmail, and this page goes to the contacts for a reader without Gmail
