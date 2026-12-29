@@ -26,7 +26,7 @@ export function instrument(ctx: BaseAudioContext, device: Device): Player {
     const s = ctx.createBufferSource(), band = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = click; band.type = 'bandpass'; band.frequency.value = Math.min(6000, f * 5); band.Q.value = 0.8; g.gain.value = 0.5; s.connect(band).connect(g).connect(body); s.start(t);
     last!.onended = () => { body.disconnect(); side.disconnect(); };
   };
-  const before = new Map<Cue, number>(), gap: Partial<Record<Cue, number>> = { pin: 0.05, step: 0.25, chapter: 0.9, ring: 0.09 };
+  const before = new Map<Cue, number>(), gap: Partial<Record<Cue, number>> = { pin: 0.05, step: 0.25, chapter: 0.9, ring: 0.09, select: 0.055 };
   return {
     play(cue, x, n) {
       const now = ctx.currentTime, wait = gap[cue]; if (wait && now - (before.get(cue) ?? -9) < wait) return; before.set(cue, now);
@@ -41,6 +41,8 @@ export function instrument(ctx: BaseAudioContext, device: Device): Player {
         case 'ring': pin(5, 0.5, x, 0, 0.3); for (let i = 1; i < 5; i++) pin(5 + i * 2, 0.13 / i, x + (i % 2 ? 0.12 : -0.12) * i, i * 0.055, 0.24); break;
         // The hand goes over the pins: very quiet, higher to the right
         case 'pin': pin(10 + (((n % 8) + 8) % 8), 0.16, x, 0, 0.09); break;
+        // Softer and rounder than the hand on the pins
+        case 'select': pin(4 + Math.min(9, Math.round(2.4 * Math.log2(1 + n / 6))) + [0, 2, 1][Math.ceil(n / 3) % 3]!, 0.24, x, 0, 0.16); break;
         case 'step': pin(8 + n, 0.2, x, 0, 0.3); pin(10 + n, 0.16, x, 0.08, 0.36); break;
         case 'chapter': PHRASES[n % PHRASES.length]!.forEach((s, i) => pin(s, 0.2, 0.35 + i * 0.12, i * 0.095, 0.62)); break;
       }

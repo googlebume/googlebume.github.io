@@ -2,9 +2,9 @@
 @font-face { font-family: 'Geologica'; src: url('/fonts/geologica-cyrillic-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 :root {
   /* The rule of the palette is in src/field/palette.ts */
-  --wall: #abaeb3; --mist: #e4e6ea; --white: #f8f7f8; --ink: #2a0817; --wine: #4b0f2a; --raspberry: #c4185c; --blossom: #f3b4cb; --lime: #c3ee62; --pine: #0f3a2d; --mint: #a4efcf; --blue: #1d4ed0; --sky: #c9dcf5;
+  --wall: #abaeb3; --mist: #e4e6ea; --white: #f8f7f8; --ink: #2a0817; --wine: #4b0f2a; --raspberry: #c4185c; --blossom: #f3b4cb; --violet: #861a78; --lime: #c3ee62; --pine: #0f3a2d; --mint: #a4efcf; --blue: #1d4ed0; --sky: #c9dcf5;
   /* Roles. A chapter sets the ground and the text; `--ground` is the same as in src/chapters/<id>.ts */
-  --ground: var(--wall); --text: var(--ink); --key: var(--ink); --on-key: var(--white);
+  --ground: var(--wall); --text: var(--ink); --key: var(--ink); --on-key: var(--white); /* Selected text */ --pick: var(--raspberry); --on-pick: var(--white);
   --soft: color-mix(in oklab, var(--text) 82%, var(--ground)); --line: color-mix(in oklab, var(--text) 26%, var(--ground));
   --font: 'Geologica', system-ui, sans-serif;
   --t-note: .875rem; --t-body: clamp(1rem, .96rem + .2vw, 1.125rem); --t-lead: clamp(1.125rem, 1.02rem + .5vw, 1.4375rem); --t-h3: clamp(1.25rem, 1.1rem + .6vw, 1.625rem);

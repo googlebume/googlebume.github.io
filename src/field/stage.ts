@@ -8,13 +8,15 @@ import type { Api, Chapter, View } from './types';
 interface Part { el: HTMLElement; chapter: Chapter; p: number; k: number; /** 0..1 through the plate with the details */ q: number; /** The masks agree with the grid, the fonts and the pictures */ ready: boolean }
 interface Ring { x: number; y: number; at: number; power: number }
 const KEYS = ['tilt', 'turn', 'roll', 'zoom', 'x', 'y'] as const;
+/** The text that the reader can select. A press here is for the text, and the pins do not answer */
+export const TEXT = '.say > *, .plate, .sheet, .top, .reading > *';
 export interface StageOptions { canvas: HTMLCanvasElement; text: Content; calm: boolean; photoRect: (v: View) => [number, number, number, number]; /** The hand touches the pins. `x` 0..1 */ onTouch?: (kind: 'pin' | 'ring', x: number, n: number) => void; /** Moves the light, only for the test in grand.ts */ sun?: readonly [number, number] | undefined }
 
 /** One bed of pins behind the whole page. The scroll selects the scene, the springs do the rest. Without a change nothing is drawn */
 export class Stage implements Api {
   readonly view: View; readonly calm: boolean; readonly renderer: Renderer;
   #grid!: Grid; #a!: Layer; #b!: Layer; #push!: Float32Array; #held!: Float32Array; #sun: [number, number] = [0, 0]; #order!: Float32Array; #parts: Part[] = []; #pose: Pose = { tilt: 0, turn: 0, roll: 0, zoom: 1, x: 0, y: 0 };
-  #rings: Ring[] = []; #hand = { x: 0, y: 0, lx: 0, ly: 0, on: false, was: false, nx: 0, ny: 0 }; #frame = 0; #last = 0; #first = true; #dpr = 1; #ratio = 0; #idle = 0; #born = 0; #at = 0; #slow: number[] = []; #pitch = 0; #dead = false; #reach = 1; #print = 0; #sum = 0; #down = 0;
+  #rings: Ring[] = []; #hand = { x: 0, y: 0, lx: 0, ly: 0, on: false, was: false, nx: 0, ny: 0 }; #frame = 0; #last = 0; #first = true; #dpr = 1; #ratio = 0; #idle = 0; #born = 0; #at = 0; #slow: number[] = []; #pitch = 0; #dead = false; #reach = 1; #text = false; #print = 0; #sum = 0; #down = 0;
   constructor(readonly o: StageOptions) {
     this.calm = o.calm; this.renderer = new Renderer(o.canvas);
     this.view = { w: 0, h: 0, narrow: false, art: { x: 0, y: 0, w: 0, h: 0 }, time: 0, calm: o.calm, text: o.text };
@@ -48,17 +50,18 @@ export class Stage implements Api {
   }
   #listen(): void {
     const move = (e: PointerEvent): void => {
+      if (!e.buttons) this.#text = false; if (this.#text) return;
       // Only a mouse turns the camera. A finger scrolls the page, and after it the camera must not stay turned
       if (e.pointerType === 'mouse') { this.#hand.nx = e.clientX / this.view.w - 0.5; this.#hand.ny = e.clientY / this.view.h - 0.5; }
       this.#hand.on = !(e.target as Element).closest?.('.plate, .sheet, .top, a, button'); [this.#hand.x, this.#hand.y] = this.#ground(e.clientX, e.clientY); this.wake();
       const n = Math.round(e.clientX / 34) + Math.round(e.clientY / 34); if (this.#hand.on && e.pointerType === 'mouse' && n !== at) this.o.onTouch?.('pin', e.clientX / this.view.w, n); at = n;
     }; let at = 0;
     addEventListener('pointermove', move, { passive: true });
-    addEventListener('pointerdown', (e) => { move(e); if (this.#hand.on) { this.ripple(this.#hand.x, this.#hand.y); if (e.pointerType === 'mouse') this.o.onTouch?.('ring', e.clientX / this.view.w, 0); } }, { passive: true });
-    addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t && !(e.target as Element).closest?.('.plate, .sheet')) { this.#hand.on = true; [this.#hand.x, this.#hand.y] = this.#ground(t.clientX, t.clientY); this.wake(); } }, { passive: true });
+    addEventListener('pointerdown', (e) => { this.#text = !!(e.target as Element).closest?.(TEXT); if (this.#text) return; move(e); if (this.#hand.on) { this.ripple(this.#hand.x, this.#hand.y); if (e.pointerType === 'mouse') this.o.onTouch?.('ring', e.clientX / this.view.w, 0); } }, { passive: true });
+    addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t && !(e.target as Element).closest?.('.plate, .sheet') && getSelection()?.isCollapsed !== false) { this.#hand.on = true; [this.#hand.x, this.#hand.y] = this.#ground(t.clientX, t.clientY); this.wake(); } }, { passive: true });
     // The start of a scroll is not a tap: a finger makes the sound only when it goes up in the same place
-    addEventListener('click', (e) => { if ((e as PointerEvent).pointerType !== 'mouse' && e.detail && !(e.target as Element).closest?.('.plate, .sheet, .top, a, button')) this.o.onTouch?.('ring', e.clientX / this.view.w, 0); }, { passive: true });
-    for (const t of ['pointerleave', 'pointerup', 'pointercancel', 'touchend'] as const) document.addEventListener(t, (e) => { if (e.type !== 'pointerup' || (e as PointerEvent).pointerType !== 'mouse') this.#hand.on = false; }, { passive: true });
+    addEventListener('click', (e) => { if ((e as PointerEvent).pointerType !== 'mouse' && e.detail && !(e.target as Element).closest?.(`${TEXT}, a, button`)) this.o.onTouch?.('ring', e.clientX / this.view.w, 0); }, { passive: true });
+    for (const t of ['pointerleave', 'pointerup', 'pointercancel', 'touchend'] as const) document.addEventListener(t, (e) => { if (e.type !== 'pointerleave') this.#text = false; if (e.type !== 'pointerup' || (e as PointerEvent).pointerType !== 'mouse') this.#hand.on = false; }, { passive: true });
   }
   /** The point of the bed below a point of the screen */
   #ground(cx: number, cy: number): [number, number] {

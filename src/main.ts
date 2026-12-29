@@ -5,9 +5,10 @@ import Lenis from 'lenis';
 import { chapters } from './chapters';
 import { photoRect, setDepth } from './chapters/hero';
 import { grand, isGrand, SUN } from './field/grand';
-import { Stage } from './field/stage';
-import { feel, soundSwitch } from './ui/feel';
-import { disclosure, lens, presses } from './ui/liquid';
+import { Stage, TEXT } from './field/stage';
+import { feel, journeys, selection, soundSwitch } from './ui/feel';
+import { quiet } from './ui/quiet';
+import { disclosure, lens, menu, presses } from './ui/liquid';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -51,9 +52,9 @@ if (location.hash && performance.getEntriesByType('navigation').some((n) => (n a
 }
 
 // The header has the colours of the chapter below it, and shows the current part
-const top_ = document.querySelector<HTMLElement>('.top')!, links = [...top_.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+const top_ = document.querySelector<HTMLElement>('.top')!, links = [...top_.querySelectorAll<HTMLElement>('nav > *, .to-contact')], target = (el: HTMLElement): string => el.dataset.to ?? (el as HTMLAnchorElement).hash;
 const groups: Record<string, string> = { path: '#path', tools: '#tools', contact: '#contact' };
-const all = [...document.querySelectorAll<HTMLElement>('.chapter')], paint = (el: HTMLElement): void => { const c = getComputedStyle(el); for (const k of ['--ground', '--text', '--key', '--on-key']) top_.style.setProperty(k, c.getPropertyValue(k)); };
+const all = [...document.querySelectorAll<HTMLElement>('.chapter')], paint = (el: HTMLElement): void => { const c = getComputedStyle(el); for (const k of ['--ground', '--text', '--key', '--on-key', '--pick', '--on-pick']) top_.style.setProperty(k, c.getPropertyValue(k)); };
 // The position decides, not the order of the events: after a reload the browser goes to the old place in one jump
 let marks: ScrollTrigger[] = [], shown = -1; const head = (): void => { const y = scrollY, at = Math.max(0, marks.findLastIndex((m) => y >= m.start)); if (at !== shown && marks.length) { if (shown >= 0) feel('chapter', 0.5, at); shown = at; paint(all[at]!); } };
 // Beside a plate the new scene comes before the plate ends: the header changes together with the scene
@@ -61,8 +62,8 @@ marks = all.map((el, i) => ScrollTrigger.create({ trigger: el, start: () => (inn
 ScrollTrigger.addEventListener('refresh', head); addEventListener('load', head); head();
 // After a reload the first colours and lines are not a change: show them without a transition
 const settle = (): void => { if (scrollY > 0) for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); }; settle(); addEventListener('load', () => requestAnimationFrame(settle), { once: true });
-presses(); soundSwitch(top_.querySelector<HTMLButtonElement>('.sound')!); const mark = lens(top_.querySelector('nav')!);
-const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; links.forEach((a) => (a.hash === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => a.hash === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
+presses(); journeys(); selection(); quiet(); soundSwitch(top_.querySelector<HTMLButtonElement>('.sound')!); const mark = lens(top_.querySelector('nav')!), project = menu(top_.querySelector<HTMLElement>('.work')!, top_.querySelector<HTMLElement>('.menu')!);
+const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; project(`#${e.target.id}`); links.forEach((a) => (target(a) === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => target(a) === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
 document.querySelectorAll('.hero, #path, #tools, .project, .numbers, .about, .contact').forEach((el) => here.observe(el));
 
 // A browser does not tell if there is a mail program. A phone always has one. A computer gets a draft in Gmail, and this page goes to the contacts for a reader without Gmail
@@ -75,7 +76,7 @@ document.querySelector('.lang')!.addEventListener('click', () => {
   if (r && scrollY > 80) sessionStorage.at = JSON.stringify([at, (innerHeight / 2 - r.top) / r.height]);
 });
 // A press on the pins is a play with the pins, and not the start of a text selection
-document.addEventListener('mousedown', (e) => { if (e.button === 0 && !(e.target as Element).closest('.say > *, .plate, .sheet, .top, .reading > *')) e.preventDefault(); });
+document.addEventListener('mousedown', (e) => { if (e.button === 0 && !(e.target as Element).closest(TEXT)) e.preventDefault(); });
 
 document.querySelectorAll<HTMLDetailsElement>('details.tech').forEach(disclosure);
 // The positions of the chapters change with the height of the page

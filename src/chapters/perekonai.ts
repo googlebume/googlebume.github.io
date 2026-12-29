@@ -5,7 +5,7 @@ import { phases } from './phases';
 import { aim, type Chapter, type View } from '../field/types';
 
 const blend = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const BED = blend(C.blue, C.white, 0.07), SCREEN = C.navy, DIM = blend(C.navy, C.white, 0.24);
+const BED = blend(C.pine, C.mint, 0.07), SCREEN = C.pineDeep, DIM = blend(C.pineDeep, C.mint, 0.3);
 /** The example score, 0 to 100 as in the product. The voice: how loud each bar of the wave is */
 const SCORE = 84, VOICE = [0.38, 0.7, 0.5, 1, 0.62, 0.9, 0.44, 0.78, 0.34];
 /** A large phone. During the call: the picture of the customer, the wave of the voice, the buttons. After the call: the score */
@@ -47,7 +47,7 @@ function prepare(g: Grid, v: View): void {
 }
 export const perekonai: Chapter = {
   scene: {
-    ground: C.blue, prepare,
+    ground: C.pine, prepare,
     paint(l, g, p) {
       l.clear(BED);
       // First the customer speaks (raspberry), then the salesperson (lime), then the call ends and the score comes
@@ -75,7 +75,7 @@ export const perekonai: Chapter = {
           if (q === End.Ring) { const on = turn[i]! < fill; l.h[i]! += (on ? 36 : 8) * up; l.color(i, on ? C.lime : DIM); }
           else if (q === End.Digits) { l.h[i]! += 20 * up; l.color(i, C.white); }
           else if (q === End.Ok) { l.h[i]! += 16 * up; l.color(i, C.lime); }
-          else if (q === End.Check) { l.h[i]! += 34 * up; l.color(i, C.navy); }
+          else if (q === End.Check) { l.h[i]! += 34 * up; l.color(i, C.pineDeep); }
         }
       }
     },

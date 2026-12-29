@@ -4,16 +4,16 @@ import { phases } from './phases';
 import { aim, type Chapter, type View } from '../field/types';
 
 const tint = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const bed = tint(C.pine, C.mint, 0.05), desk = tint(C.pine, C.mint, 0.2), frame = tint(C.pine, C.mint, 0.62), soft = tint(C.pine, C.mint, 0.45), pale = tint(C.mint, C.white, 0.5);
+const bed = tint(C.sky, C.blue, 0.06), desk = tint(C.sky, C.blue, 0.3), frame = tint(C.blue, C.navy, 0.55), soft = tint(C.sky, C.blue, 0.72), pale = tint(C.sky, C.white, 0.5);
 /** All sizes are in pins, from the lower left corner of the screen: 78 to 64 with the frame */
 const W = 78, H = 64, EDGE = 2, BAR = 5, DESK = 14;
 
 interface Look { body: RGB; head: RGB; ink: RGB; dot: RGB; kind: 'text' | 'chart' | 'photo' }
 const looks: readonly Look[] = [
-  { body: C.white, head: C.mint, ink: frame, dot: C.pine, kind: 'text' },
-  { body: C.mint, head: C.white, ink: C.pine, dot: C.pine, kind: 'photo' },
-  { body: C.lime, head: C.white, ink: C.pine, dot: C.pine, kind: 'chart' },
-  { body: soft, head: C.mint, ink: C.white, dot: C.pine, kind: 'text' },
+  { body: C.white, head: C.blue, ink: tint(C.sky, C.blue, 0.45), dot: C.white, kind: 'text' },
+  { body: C.blue, head: C.white, ink: C.navy, dot: C.navy, kind: 'photo' },
+  { body: C.lime, head: C.white, ink: C.navy, dot: C.navy, kind: 'chart' },
+  { body: soft, head: C.sky, ink: C.white, dot: C.navy, kind: 'text' },
   { body: pale, head: frame, ink: soft, dot: C.white, kind: 'text' },
 ];
 /** Left, bottom, right, top and height of each window in the three states. A window without size waits on the line where it opens */
@@ -49,15 +49,15 @@ function windowAt(l: Layer, g: Grid, k: Look, x0: number, y0: number, x1: number
 }
 export const vidblysk: Chapter = {
   scene: {
-    ground: C.pine, prepare,
+    ground: C.sky, prepare,
     paint(l, g, p) {
       l.clear(bed); box(l, g, 0, 0, W, H, 34, frame); box(l, g, EDGE, EDGE, W - EDGE, H - EDGE, DESK, desk);
       // The top bar: workspaces, clock, indicators
-      const y = H - EDGE - BAR, n = Math.round(p * 2); box(l, g, EDGE, y, W - EDGE, H - EDGE, 30, C.pine);
-      for (let q = 0; q < 3; q++) box(l, g, 5 + q * 4, y + 1, 8 + q * 4, y + 4, 40, q === n ? C.lime : frame);
-      box(l, g, 32, y + 1, 46, y + 4, 40, C.white); for (let q = 0; q < 3; q++) box(l, g, W - 8 - q * 4, y + 1, W - 5 - q * 4, y + 4, 40, C.mint);
+      const y = H - EDGE - BAR, n = Math.round(p * 2); box(l, g, EDGE, y, W - EDGE, H - EDGE, 30, C.navy);
+      for (let q = 0; q < 3; q++) box(l, g, 5 + q * 4, y + 1, 8 + q * 4, y + 4, 40, q === n ? C.lime : soft);
+      box(l, g, 32, y + 1, 46, y + 4, 40, C.white); for (let q = 0; q < 3; q++) box(l, g, W - 8 - q * 4, y + 1, W - 5 - q * 4, y + 4, 40, C.sky);
       // The dock
-      box(l, g, 22, 4, 56, 10, 26, frame); for (let q = 0; q < 6; q++) box(l, g, 24 + q * 5 + (q > 2 ? 1 : 0), 5, 27 + q * 5 + (q > 2 ? 1 : 0), 9, 38, q === 2 ? C.lime : q % 2 ? C.white : C.mint);
+      box(l, g, 22, 4, 56, 10, 26, frame); for (let q = 0; q < 6; q++) box(l, g, 24 + q * 5 + (q > 2 ? 1 : 0), 5, 27 + q * 5 + (q > 2 ? 1 : 0), 9, 38, q === 2 ? C.lime : q % 2 ? C.white : C.sky);
       const a = smooth(0.12, 0.4, p), b = smooth(0.54, 0.84, p), from = states[b > 0 ? 1 : 0]!, to = states[b > 0 ? 2 : 1]!, t = b > 0 ? b : a;
       for (let q = 0; q < looks.length; q++) { const s = from[q]!, e = to[q]!; windowAt(l, g, looks[q]!, Math.round(mix(s[0], e[0], t)), Math.round(mix(s[1], e[1], t)), Math.round(mix(s[2], e[2], t)), Math.round(mix(s[3], e[3], t)), mix(s[4], e[4], t)); }
     },

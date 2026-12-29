@@ -87,23 +87,23 @@ const reached = (p: number): { hand: number; fast: number } => ({ hand: part01(p
 /** The clock of the chat, 0 to 1. On a wide screen the second question comes beside the text with the details */
 const clock = (p: number, v: View): number => { const t = part01(p, CHAT); return v.narrow || v.calm ? t : t * 0.5 + details * 0.5; };
 const LOOK: Record<Chat, readonly [height: number, color: RGB]> = {
-  [Chat.None]: [0, C.wineBed], [Chat.Ask]: [30, C.white], [Chat.AskInk]: [42, C.raspberry], [Chat.Reply]: [36, C.lime], [Chat.ReplyInk]: [46, C.wine], [Chat.ReplyCard]: [52, C.white],
-  [Chat.Tile]: [26, C.white], [Chat.TileBar]: [34, C.raspberry], [Chat.TileInk]: [36, C.wine],
+  [Chat.None]: [0, C.violetBed], [Chat.Ask]: [30, C.white], [Chat.AskInk]: [42, C.magenta], [Chat.Reply]: [36, C.lime], [Chat.ReplyInk]: [46, C.violet], [Chat.ReplyCard]: [52, C.white],
+  [Chat.Tile]: [26, C.white], [Chat.TileBar]: [34, C.magenta], [Chat.TileInk]: [36, C.violet],
 };
 
 export const marichka: Chapter = {
   scene: {
-    ground: C.wine, prepare: (g, v) => prepare(g, v),
+    ground: C.violet, prepare: (g, v) => prepare(g, v),
     paint(l, g, p, v) {
-      l.clear(C.wineBed);
+      l.clear(C.violetBed);
       const c = clock(p, v), crowd = 1 - smooth(0.02, 0.09, c);
       const again = p >= (BACK[0] + BACK[1]) / 2, t = part01(p, again ? FAST : HAND), day = digits[Math.min(DAYS - 1, Math.floor(t * DAYS))]!, on = again ? C.lime : C.white;
       const ring = t > 0 && t < 1 ? Math.sin(p * 330) * 5 * tall : 0;
       if (crowd > 0) for (let i = 0; i < g.n; i++) {
         const q = part[i]!; if (!q) continue;
-        let h = 16 * tall, look: RGB = C.wineDeep;
+        let h = 16 * tall, look: RGB = C.violetDeep;
         if (q === Part.Phone) { h = 52 * tall + ring; look = on; }
-        else if (q === Part.Word) { h = 34 * tall; look = C.blossom; }
+        else if (q === Part.Word) { h = 34 * tall; look = C.lilac; }
         else if (day[i]! > 0.5) { h = 46 * tall; look = on; }
         l.h[i] = h * crowd; l.color(i, look, crowd);
       }
@@ -122,7 +122,7 @@ export const marichka: Chapter = {
         const a = clamp(hand - i), b = clamp((fast - i) / 70), on = Math.max(a, b), up = smooth(0, 1, clamp((k - (i / PEOPLE) * 0.6) / 0.4));
         // A person jumps a little when the phone calls
         const s = size * (0.92 + noise(i + 50) * 0.16), z = mix(-s * 4, s * 0.8, up * (1 - gone)) + Math.sin(Math.max(a < 1 ? a : 0, b < 1 ? b : 0) * Math.PI) * s * 1.4, x = place[i * 2]!, y = place[i * 2 + 1]!;
-        fly.set(i * 2, x, y, z, s, tint(C.rose, C.lime, on)); fly.set(i * 2 + 1, x, y, z + s * 0.72, s * 0.52, C.white);
+        fly.set(i * 2, x, y, z, s, tint(C.orchid, C.lime, on)); fly.set(i * 2 + 1, x, y, z + s * 0.72, s * 0.52, C.white);
       }
       // Small packs of data go from the source to the answer. They use the pins of the first people, who are below the bed now
       if (gone >= 1) trips.forEach(({ from, to }, n) => {

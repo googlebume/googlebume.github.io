@@ -1,4 +1,4 @@
-/** The motion of the controls. The formulas and the numbers come from the author's kit, Vidblysk UI: the sets Liquid, Button, SegmentedControl and DisclosureGroup.
+/** The motion of the controls. The formulas and the numbers come from the author's kit, Vidblysk UI: the sets Liquid, Button, SegmentedControl, Menu and DisclosureGroup.
  *  The kit is for React. This page has no framework, thus only the parts that it uses are here */
 import { feel } from './feel';
 
@@ -107,6 +107,52 @@ export function lens(nav: HTMLElement): (link: HTMLElement | undefined) => void 
   };
   new ResizeObserver(() => place(true)).observe(nav);
   return (link) => { const next = link && nav.contains(link) ? link : undefined, was = on; if (next === was) return; on = next; el.classList.toggle('is-on', !!next); place(!was); };
+}
+
+/** The list of the projects. It flows out of its button and back into it, and one mark flows between the rows.
+ *  The browser opens and closes it (`popover`): a click outside, Esc and the focus work without this script. Returns: show which project is on the screen */
+export function menu(button: HTMLElement, box: HTMLElement): (hash: string) => void {
+  if (!('popover' in HTMLElement.prototype)) { button.addEventListener('click', () => document.querySelector(button.dataset.to!)?.scrollIntoView()); return () => { /* An old browser has no menu */ }; }
+  const panel = box.firstElementChild as HTMLElement, rows = [...panel.querySelectorAll('a')], el = panel.appendChild(Object.assign(document.createElement('li'), { className: 'menu-mark', ariaHidden: 'true' }));
+  let open = false, chosen = false, from = 0, now: HTMLElement | undefined, on: HTMLElement | undefined; box.classList.add('is-ready');
+  // The drop: each edge has its own spring. 0 is the edge of the button, 1 is the edge of the panel
+  let seed = [0, 0], size = [0, 0];
+  const draw = (_: number, moving: boolean): void => {
+    const rest = !moving && [low, side].every((s) => Math.abs(s.x - (open ? 1 : 0)) < 0.002), [w, h] = size as [number, number], [l, r] = seed as [number, number], a = 1 - side.x;
+    if (rest) { panel.style.clipPath = panel.style.scale = ''; box.classList.toggle('is-live', open); panel.style.setProperty('--in', open ? '1' : '0'); return; }
+    // Farther than the edge it cannot show more, thus the panel itself stretches
+    panel.style.scale = `1 ${Math.max(1, low.x).toFixed(4)}`; panel.style.clipPath = `inset(0 ${Math.max(0, r * a).toFixed(1)}px ${Math.max(0, h * (1 - low.x)).toFixed(1)}px ${Math.max(0, l * a).toFixed(1)}px round ${Math.min(w, 12)}px)`;
+    panel.style.setProperty('--in', Math.max(0, Math.min(1, low.x * 1.6 - 0.6)).toFixed(3));
+  };
+  const low = new Spring(0.22, 0.93, 0, draw), side = new Spring(0.22, 0.95, 0, draw), arrow = new Spring(0.35, 0.7, 0, (x) => { button.style.setProperty('--turn', x.toFixed(3)); });
+  box.addEventListener('beforetoggle', (e) => {
+    open = (e as ToggleEvent).newState === 'open'; button.classList.toggle('is-open', open); const b = button.getBoundingClientRect(); if (!chosen) feel(open ? 'open' : 'close', (b.left + b.width / 2) / innerWidth);
+    if (open) {
+      box.style.setProperty('--at', `${b.left.toFixed(1)}px`); box.classList.add('is-live'); from = scrollY; light(now, true);
+      const p = box.getBoundingClientRect(); size = [p.width, p.height]; seed = [b.left - p.left, p.right - b.right];
+    }
+    low.tune(open ? 0.22 : 0.145, open ? 0.93 : 1); side.tune(open ? 0.22 : 0.145, open ? 0.95 : 1); for (const s of [low, side, arrow]) s.to(open ? 1 : 0);
+  });
+
+  const flow = (): void => { el.style.translate = `0 ${top.x.toFixed(2)}px`; el.style.height = `${Math.max(8, end.x - top.x).toFixed(2)}px`; }, top = new Spring(0.1622, 0.84, 0, flow, 0.05), end = new Spring(0.1622, 0.84, 0, flow, 0.05);
+  const light = (row: HTMLElement | undefined, jump = false): void => {
+    const was = on; on = row; el.classList.toggle('is-on', !!row); if (!row) return; const a = row.offsetTop, b = a + row.offsetHeight;
+    if (jump || !was) { top.x = a; end.jump(b); top.jump(a); return; }
+    const down = b > end.x; top.tune(down ? 0.2655 : 0.1622, 0.84); end.tune(down ? 0.1622 : 0.2655, 0.84); top.to(a); end.to(b);
+  };
+  rows.forEach((a, i) => {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; light(a); feel('pin', (e.clientX) / innerWidth, i); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) light(a); }); a.addEventListener('blur', () => light(now)); /* The arrival has its own sound, thus the menu closes silently */ a.addEventListener('click', () => { chosen = true; box.hidePopover(); chosen = false; });
+  });
+  panel.addEventListener('pointerleave', () => light(now));
+  const key = (e: KeyboardEvent): void => {
+    const at = rows.indexOf(document.activeElement as HTMLAnchorElement), to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? (at < 0 ? -1 : at - 1) : e.key === 'Home' && at >= 0 ? 0 : e.key === 'End' && at >= 0 ? -1 : undefined;
+    if (to === undefined) return; e.preventDefault(); if (!open) box.showPopover(); rows.at(to % rows.length)!.focus();
+  };
+  button.addEventListener('keydown', key); box.addEventListener('keydown', key);
+  // The reader goes on with the page: the menu is not in the way
+  addEventListener('scroll', () => { if (open && Math.abs(scrollY - from) > 80) box.hidePopover(); }, { passive: true }); addEventListener('resize', () => { if (open && box.getBoundingClientRect().width !== size[0]) box.hidePopover(); });
+  return (hash) => { now = rows.find((a) => a.hash === hash); rows.forEach((a) => (a === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); if (open && !on) light(now); };
 }
 
 /** The part for engineers. It can turn back at each moment, from its place and with its speed */

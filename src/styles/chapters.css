@@ -13,6 +13,7 @@
 .hero { --ground: var(--wall); }
 .hero h1 { font-size: var(--t-name); line-height: .86; letter-spacing: -.055em; font-weight: 850; margin-left: -.05em; } .hero h1 span { display: block; }
 :lang(uk) .hero h1 { padding-bottom: .12em; }
+/* The lines of the name are so close that the ground of one would hide the other: the letters take the colour */ .hero h1 ::selection { background: transparent; color: var(--pick); }
 .role span { white-space: nowrap; }
 .role { font-size: var(--t-h3); font-weight: 700; letter-spacing: -.02em; margin-top: calc(var(--s1) * -1); } .hero .lead { max-width: 31rem; margin-top: calc(var(--s2) * -1); }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -27,9 +28,9 @@
 #marichka .main .change > * { transition: color .3s, opacity .3s; } #marichka[data-phase="1"] .main strong { opacity: .45; } #marichka[data-phase="1"] .main .from { opacity: 1; } #marichka:is([data-phase="2"], [data-phase="3"]) .main strong { color: var(--lime); }
 .field-off .phases li, html:not(.js) .phases li { grid-area: auto; opacity: 1; translate: 0; }
 .result { max-width: 31rem; font-size: var(--t-lead); line-height: 1.3; padding-left: .9rem; border-left: .3rem solid var(--raspberry); } .result strong { font-weight: 850; }
-#marichka { --ground: var(--wine); --text: var(--white); --key: var(--lime); --on-key: var(--ink); }
-#perekonai { --ground: var(--blue); --text: #fff; --key: #fff; --on-key: var(--ink); } #birdmember { --ground: var(--sky); } #avg { --ground: var(--blossom); }
-#vidblysk { --ground: var(--pine); --text: var(--white); --key: var(--mint); --on-key: var(--ink); }
+#marichka { --pick: var(--lime); --on-pick: var(--ink); --ground: var(--violet); --text: var(--white); --key: var(--lime); --on-key: var(--ink); }
+#perekonai { --pick: var(--mint); --on-pick: var(--ink); --ground: var(--pine); --text: var(--white); --key: var(--mint); --on-key: var(--ink); } #birdmember { --pick: var(--lime); --on-pick: var(--ink); --ground: var(--blue); --text: #fff; --key: #fff; --on-key: var(--ink); } #avg { --ground: var(--blossom); }
+#vidblysk { --ground: var(--sky); --pick: var(--blue); }
 
 .numbers { --ground: var(--wall); } .numbers .opening { height: 520lvh; } .numbers .stay { flex-direction: column; justify-content: space-between; align-items: stretch; padding-block: 4.5rem var(--s4); }
 .numbers .say { width: min(100%, 60rem); gap: var(--s1); } .reading { display: grid; } .reading li { grid-area: 1 / 1; max-width: 34rem; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; background: var(--ground); box-shadow: 0 0 2rem 1.5rem var(--ground); } .reading li.is-on { visibility: visible; opacity: 1; transition: opacity .3s .1s; }

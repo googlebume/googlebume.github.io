@@ -5,16 +5,16 @@ import { phases } from './phases';
 import { aim, type Chapter, type View } from '../field/types';
 
 const blend = (a: RGB, b: RGB, t: number): RGB => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-const BED = blend(C.sky, C.blue, 0.1);
+const BED = blend(C.blue, C.white, 0.07);
 /** The texture of the free pins has full rows of 40, thus 32 of them are not used. Messages: the first 16 pass, then the signal goes and 32 wait. A block has 4 rows and 2 layers, 8 messages in each column */
 const N = 48, PASSED = 16, ROWS = 4, COLUMN = 8, SPACE = 0.055, fly = new Fliers(80);
-for (let i = N; i < fly.n; i++) fly.set(i, 0, 0, -200, 0.01, C.raspberry);
+for (let i = N; i < fly.n; i++) fly.set(i, 0, 0, -200, 0.01, C.lime);
 /** The gap in the route, 0..1 of its length */
 const GAP = [0.4, 0.6] as const;
 /** The airplane on its first place: height and colour of each pin. The route: the place along it, -1 is outside, and the dots of its middle line */
 let body = new Float32Array(0), paint_ = new Uint8Array(0), along = new Float32Array(0), dot = new Uint8Array(0);
 let size = 0, way = { x: 0, y: 0, w: 0 }, trip = 0;
-const TINTS = [C.white, C.blue, C.navy, C.raspberry] as const;
+const TINTS = [C.white, C.sky, C.navy, C.lime] as const;
 
 function prepare(g: Grid, v: View): void {
   const { x, y, w, h } = v.art, q = g.pitch, n = v.narrow, L = w * (n ? 0.76 : 0.72), tall = clamp(w / 690, 0.62, 1.15), band = Math.max(5, Math.round((w * 0.15) / q));
@@ -40,7 +40,7 @@ function prepare(g: Grid, v: View): void {
 }
 export const birdmember: Chapter = {
   scene: {
-    ground: C.sky, prepare,
+    ground: C.blue, prepare,
     paint(l, g, p) {
       l.clear(BED);
       const open = smooth(0.15, 0.24, p) * (1 - smooth(0.56, 0.66, p)), half = ((GAP[1] - GAP[0]) / 2) * open, centre = (GAP[0] + GAP[1]) / 2;
@@ -59,7 +59,7 @@ export const birdmember: Chapter = {
         // Two lines on the way, four rows in the block
         const free = run - (n >> 1) * SPACE, near = smooth(stop - 0.05, stop, free), go = late ? smooth(0.62 + (q - 2) * 0.03, 0.78 + (q - 2) * 0.03, p) : 0;
         const s = mix(Math.min(free, stop), end, go), y = mix((n % 2 ? 1 : -1) * size * 0.9, (row - 1.5) * size, near), up = 14 + size * mix(1.1, 1 + layer * 1.25, near) + Math.sin(go * Math.PI) * size * 3;
-        const born = smooth(0, 0.04, free) * seen; if (born <= 0) fly.set(n, 0, 0, -200, 0.01, C.raspberry); else fly.set(n, way.x + s * way.w, way.y + y, mix(-10, up, born), size * 0.97 * born, C.raspberry);
+        const born = smooth(0, 0.04, free) * seen; if (born <= 0) fly.set(n, 0, 0, -200, 0.01, C.lime); else fly.set(n, way.x + s * way.w, way.y + y, mix(-10, up, born), size * 0.97 * born, C.lime);
       }
       return fly;
     },
