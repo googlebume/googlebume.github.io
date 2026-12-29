@@ -1,0 +1,50 @@
+/* The states of the controls: hover, press, focus, current, open, done. The motion is in src/ui/liquid.ts */
+:root { --fade: .16s; --ease: cubic-bezier(.2, 0, 0, 1); --ring: outline-color .16s var(--ease), outline-offset .22s var(--ease); }
+a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; outline: 3px solid transparent; outline-offset: 6px; transition: var(--ring); }
+/* The ring comes from outside */
+:is(a, button, summary):focus-visible { outline-color: currentColor; outline-offset: 3px; } .button:focus-visible, .top .to-contact:focus-visible { outline-color: var(--text); outline-offset: 2px; }
+
+/* A body that is pressed: a light below the finger and a ring that runs away from it. Both lie below the label */
+.liquid { position: relative; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.liquid::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--press, 0); --light: rgb(255 255 255 / .42);
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), transparent calc(var(--wave, 0px) - 12px), rgb(255 255 255 / .22) var(--wave, 0px), transparent calc(var(--wave, 0px) + 12px)), radial-gradient(circle max(4.5rem, 60%) at var(--px, 50%) var(--py, 50%), var(--light), transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .2); }
+
+/* A press shows at once. It goes away slowly */
+.button, .top .to-contact { transition: background-color var(--fade) var(--ease), color .3s, box-shadow var(--fade) var(--ease), var(--ring); }
+.button { --fill: var(--key); background: var(--fill); }
+.button.second { --fill: var(--ground); }
+@media (hover: hover) {
+  .button:hover { background: color-mix(in oklab, var(--key) 86%, var(--ground)); } .button.second:hover { background: color-mix(in oklab, var(--text) 12%, var(--ground)); }
+  .top .to-contact:hover { background: color-mix(in oklab, var(--key) 86%, var(--ground)); }
+}
+.button[data-pressed], .top .to-contact[data-pressed] { background: color-mix(in oklab, var(--key) 76%, var(--ground)); transition-duration: 0s; } .button.second[data-pressed] { background: color-mix(in oklab, var(--text) 20%, var(--ground)); }
+
+/* Links in the text */
+a:not(.liquid, .skip), .link { transition: opacity var(--fade) var(--ease), text-decoration-thickness var(--fade) var(--ease), text-underline-offset var(--fade) var(--ease), var(--ring); }
+@media (hover: hover) { :is(main, footer) a:not(.liquid):hover, .link:hover { text-decoration-thickness: .14em; text-underline-offset: .28em; } }
+:is(a, button):not(.liquid)[data-pressed] { opacity: .55; transition-duration: 0s; }
+
+/* The header: one mark flows between the links */
+.top nav { position: relative; isolation: isolate; } .top nav a { --side: min(.75rem, 1.4vw); padding-inline: var(--side); margin-inline: calc(var(--side) * -1); border-radius: var(--radius); outline-offset: 2px; }
+.top .lens { position: absolute; z-index: -1; left: 0; top: .3rem; bottom: .3rem; border-radius: var(--radius); background: color-mix(in oklab, currentColor 14%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; } .top .lens.is-on { opacity: 1; }
+.top .lang { border-radius: var(--radius); } /* In the contacts the button has the look of the mark: the reader is already there */ .top .to-contact[aria-current] { background: color-mix(in oklab, currentColor 14%, transparent); color: var(--text); }
+.top nav a::before, .top .lang::before { content: ''; position: absolute; } .top nav a, .top .lang { position: relative; }
+.top :is(nav a, .lang)::before { inset: .3rem 0; z-index: -1; border-radius: var(--radius); background: currentColor; opacity: 0; transition: opacity var(--fade) var(--ease); } .top .lang { isolation: isolate; } .top .lang::before { inset-inline: -.5rem; }
+@media (hover: hover) { .top nav a:not([aria-current]):hover::before, .top .lang:hover::before { opacity: .08; } }
+
+/* The part for engineers. The row lights up, the arrow turns with a spring */
+.tech summary::after { transform: translateY(calc(var(--turn, 0) * .3rem)) rotate(calc(45deg + var(--turn, 0) * 180deg)); transition: none; }
+.tech summary::before { --light: color-mix(in oklab, var(--text) 26%, transparent); box-shadow: none; } .tech summary { border-radius: var(--radius); outline-offset: -2px; } .tech summary:focus-visible { outline-offset: -4px; }
+/* The row is a little wider than the text, thus its fill has air at the sides */
+.tech summary { margin: .375rem -.75rem; padding-inline: .75rem; min-height: 3.25rem; transition: background-color var(--fade) var(--ease), var(--ring); }
+@media (hover: hover) { .tech summary:hover { background: color-mix(in oklab, var(--text) 9%, transparent); } }
+.tech summary[data-pressed] { background: color-mix(in oklab, var(--text) 16%, transparent); transition-duration: 0s; }
+
+/* Copy: the sheets become a tick, and the button keeps its width */
+.link svg { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .link .sheets { transform-origin: center; transition: scale .25s var(--ease), opacity .15s; } .link .tick { stroke-dasharray: 1; stroke-dashoffset: 1.05; opacity: 0; transition: stroke-dashoffset .2s var(--ease), opacity .15s; }
+.link[data-done] .sheets { scale: .5; opacity: 0; } .link[data-done] .tick { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .32s .08s var(--ease), opacity 0s .08s; }
+.swap { display: grid; text-align: start; text-decoration: inherit; } .swap > span { grid-area: 1 / 1; transition: opacity .18s, translate .3s var(--ease); } .swap > :last-child { opacity: 0; translate: 0 .5em; } .link[data-done] .swap > :first-child { opacity: 0; translate: 0 -.5em; } .link[data-done] .swap > :last-child { opacity: 1; translate: 0; }
+
+@media (prefers-reduced-motion: reduce) { .swap > span, .link .sheets { translate: none !important; scale: none !important; } }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight !important; } }

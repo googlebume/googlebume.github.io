@@ -1,0 +1,27 @@
+/* The details. A solid plate on the side of the text, thus the sculpture stays in view on wide screens */
+.plate { position: relative; background: var(--ground); width: calc(var(--col) + var(--gutter) * 1.6); padding: var(--s6) calc(var(--gutter) * .6) 32lvh var(--gutter); display: grid; gap: var(--s2); }
+/* The end of the plate has no text. It becomes clear, thus no hard step stays below the header when the next scene comes */
+@media (min-width: 56.25rem) { .field-on .plate { background: linear-gradient(var(--ground) calc(100% - 28lvh), transparent); } }
+.plate h3 { margin-top: var(--s4); } .plate .value { font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2.125rem); line-height: 1.25; font-weight: 600; letter-spacing: -.02em; }
+
+.sheet h2 { font-size: clamp(1.875rem, 1.35rem + 2vw, 3.25rem); }
+.facts { display: grid; } .facts li { padding: var(--s3) 0; border-top: 1px solid var(--line); display: grid; gap: .375rem; } .facts .change { font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem); font-weight: 400; } .facts .change strong { font-weight: 850; }
+/* What I built: the area, then one line */
+.did { display: grid; margin-top: var(--s1); } .did > div { display: grid; grid-template-columns: 10.5rem 1fr; gap: .125rem var(--s2); padding: .75rem 0; border-top: 1px solid var(--line); } .did dt { font-weight: 700; }
+.kit { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); } .kit dt { color: var(--soft); font-size: var(--t-note); font-weight: 600; } .kit dd { display: grid; gap: .125rem; } .kit b { font-size: var(--t-lead); line-height: 1.3; font-weight: 750; letter-spacing: -.015em; } .kit span { font-size: .9375rem; line-height: 1.4; }
+.tech { margin-top: var(--s4); border-block: 2px solid var(--text); } .tech summary { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; font-size: var(--t-h3); font-weight: 800; letter-spacing: -.02em; cursor: pointer; list-style: none; } .tech summary::-webkit-details-marker { display: none; }
+.tech summary::after { content: ''; width: .7rem; height: .7rem; margin: -.3rem .4rem 0 0; border: solid currentColor; border-width: 0 3px 3px 0; }
+/* Padding is inside, thus the height can go to zero */
+.tech-body { overflow: clip; } .tech-body > div { display: grid; gap: var(--s2); padding-bottom: var(--s3); } .patterns { display: grid; } .patterns > div { display: grid; grid-template-columns: 12.5rem 1fr; gap: .125rem var(--s2); padding: .5rem 0; border-top: 1px solid var(--line); font-size: .9375rem; line-height: 1.4; } .patterns dt { font-weight: 700; } .used { font-size: .9375rem; }
+
+.about { --ground: var(--mist); } .profile { --ground: var(--mist); } .sheet { background: var(--ground); padding: var(--s6) var(--gutter); display: grid; gap: var(--s6); }
+.sheet > section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s4) var(--s5); align-items: start; } .more { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); } /* An odd list: the first project takes the full row, thus no place stays empty */ .more li:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .more li { display: grid; gap: .5rem; align-content: start; }
+.method { padding-block: var(--s4); } .sheet > .method { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: end; } .method h2 { font-size: var(--t-h2); } .method div { display: grid; gap: var(--s2); }
+.path li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1) var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+@media (max-width: 63.99rem) { .sheet > section, .sheet > .method { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 56.24rem) {
+  .plate { width: 100%; padding: var(--s5) var(--gutter); } .more { grid-template-columns: 1fr; } .path li, .did > div, .patterns > div { grid-template-columns: 1fr; gap: .25rem; } .kit { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+#path h2, #tools h2 { position: sticky; top: 6rem; } @media (max-width: 63.99rem) { #path h2, #tools h2 { position: static; } }
+#path, #tools { scroll-margin-top: calc(3.75rem - var(--s6) * .25); }
+@media print { #field, .live { display: none; } .opening, .stay { height: auto; position: static; } .plate { width: 100%; margin: 0; } }
