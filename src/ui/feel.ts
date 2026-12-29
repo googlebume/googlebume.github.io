@@ -1,4 +1,4 @@
-/** Sound and vibration. This small part is always on the page. The instrument (sound.ts) loads only after the reader turns the sound on */
+/** Sound and vibration. This small part is always on the page. The instrument (sound.ts) loads later, when the page is ready and idle */
 export type Cue = 'down' | 'up' | 'open' | 'close' | 'done' | 'ring' | 'pin' | 'step' | 'chapter';
 /** `phone`: a small mono speaker without low tones. `tablet`: stereo. `desk`: the full sound */
 export type Device = 'phone' | 'tablet' | 'desk';
@@ -9,8 +9,8 @@ const device: Device = !touch ? 'desk' : Math.min(screen.width, screen.height) <
 /** Only an action of the finger, and never the scroll. Milliseconds: on, off, on. An iPhone has no vibration for pages */
 const buzz: Partial<Record<Cue, number[]>> = { down: [8], open: [6, 30, 10], close: [10], done: [10, 45, 16], ring: [5] };
 const load = (): Promise<typeof import('./sound')> => import('./sound');
-let on = false, ctx: AudioContext | undefined, player: Player | undefined, rest = 0;
-try { on = localStorage.sound === '1'; } catch { /* Private mode: the sound is off after a reload */ }
+let on = true, ctx: AudioContext | undefined, player: Player | undefined, rest = 0;
+try { on = localStorage.sound !== '0'; } catch { /* Private mode: the choice is lost after a reload */ }
 
 const wake = (): void => { if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {}); };
 /** A browser permits sound only in an action of the reader. Thus the context starts here, and the instrument comes later */
@@ -21,7 +21,7 @@ async function start(): Promise<void> {
 /** `x`: 0 left, 1 right. `n`: the number of the chapter, the step or the pin */
 export function feel(cue: Cue, x = 0.5, n = 0): void {
   if (touch && !calm && buzz[cue]) navigator.vibrate?.(buzz[cue]);
-  if (!on || !player || !ctx || document.hidden) return;
+  if (!on || !player || !ctx || document.hidden || navigator.userActivation?.hasBeenActive === false) return;
   wake(); player.play(cue, Math.min(1, Math.max(0, x)), n);
   // A silent context uses power: stop it when nothing sounds
   clearTimeout(rest); rest = window.setTimeout(() => void ctx?.suspend(), 5000);
@@ -34,6 +34,8 @@ export function soundSwitch(b: HTMLButtonElement): void {
     if (on) { await start(); feel('done'); } else void ctx?.suspend();
   });
   show(); b.hidden = !('AudioContext' in window);
+  // Early enough for the first press, and never before the page itself
+  const early = (): void => { if (on) setTimeout(() => void load().catch(() => {}), 1500); }; if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true });
   const first = (): void => { if (on) void start(); }; for (const t of ['pointerup', 'keydown'] as const) addEventListener(t, first, { once: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) void ctx?.suspend(); });
 }

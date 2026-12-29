@@ -62,7 +62,7 @@ ScrollTrigger.addEventListener('refresh', head); addEventListener('load', head);
 // After a reload the first colours and lines are not a change: show them without a transition
 const settle = (): void => { if (scrollY > 0) for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish(); }; settle(); addEventListener('load', () => requestAnimationFrame(settle), { once: true });
 presses(); soundSwitch(top_.querySelector<HTMLButtonElement>('.sound')!); const mark = lens(top_.querySelector('nav')!);
-const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; top_.classList.toggle('at-end', e.target.matches('.hero, .contact')); links.forEach((a) => (a.hash === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => a.hash === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
+const here = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { const to = e.target.matches('.hero, .about') ? '' : groups[e.target.id] ?? '#marichka'; links.forEach((a) => (a.hash === to ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); mark(links.find((a) => a.hash === to)); } }, { rootMargin: '-45% 0px -54% 0px' });
 document.querySelectorAll('.hero, #path, #tools, .project, .numbers, .about, .contact').forEach((el) => here.observe(el));
 
 // A browser does not tell if there is a mail program. A phone always has one. A computer gets a draft in Gmail, and this page goes to the contacts for a reader without Gmail
